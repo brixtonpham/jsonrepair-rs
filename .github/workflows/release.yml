@@ -1,0 +1,85 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+          - os: macos-15
+            target: aarch64-apple-darwin
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - run: npm install
+      - run: npx napi build --platform --release --target ${{ matrix.target }} --js native.js --dts native.d.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bindings-${{ matrix.target }}
+          path: |
+            *.node
+            native.js
+            native.d.ts
+
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-24.04
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build]
+    environment: npm
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+      - name: Ensure npm >= 11.5.1 for OIDC Trusted Publishing
+        run: npm install -g npm@latest && npm --version
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bindings-*
+          merge-multiple: true
+          path: artifacts
+      - name: Assemble NAPI-RS platform packages & root loader
+        run: |
+          npm install
+          cp artifacts/native.js ./native.js
+          cp artifacts/native.d.ts ./native.d.ts
+          npx napi create-npm-dirs
+          npx napi artifacts --output-dir artifacts
+      - name: Publish platform packages and root package with OIDC provenance
+        run: |
+          for dir in npm/*; do
+            if [ -f "$dir/package.json" ]; then
+              npm publish "$dir" --provenance --access public
+            fi
+          done
+          npx napi prepublish -t npm --skip-gh-release || true
+          npm publish --provenance --access public

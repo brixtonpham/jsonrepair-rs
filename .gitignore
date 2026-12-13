@@ -1,0 +1,7 @@
+/target/
+/node_modules/
+/npm/
+*.node
+native.js
+native.d.ts
+.DS_Store

@@ -1,0 +1,31 @@
+[package]
+name = "jsonrepair-rs"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Fast, O(n) Rust drop-in replacement for josdejong/jsonrepair backed by NAPI-RS"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/brixtonpham/jsonrepair-rs"
+keywords = ["json", "jsonrepair", "llm", "parser", "napi"]
+categories = ["parsing", "encoding"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+napi = { version = "3", optional = true, features = ["napi4"] }
+napi-derive = { version = "3", optional = true }
+
+[build-dependencies]
+napi-build = { version = "2", optional = true }
+
+[features]
+default = ["napi-bindings"]
+napi-bindings = ["dep:napi", "dep:napi-derive", "dep:napi-build"]
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+opt-level = 3
+strip = "symbols"

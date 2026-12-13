@@ -1,0 +1,58 @@
+{
+  "name": "jsonrepair-rs",
+  "version": "0.1.0",
+  "description": "Fast, O(n) Rust drop-in replacement for josdejong/jsonrepair backed by NAPI-RS",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "license": "MIT",
+  "author": "Brixton Pham <117471232+brixtonpham@users.noreply.github.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/brixtonpham/jsonrepair-rs.git"
+  },
+  "homepage": "https://github.com/brixtonpham/jsonrepair-rs#readme",
+  "bugs": {
+    "url": "https://github.com/brixtonpham/jsonrepair-rs/issues"
+  },
+  "keywords": [
+    "jsonrepair",
+    "json",
+    "repair",
+    "llm",
+    "parser",
+    "rust",
+    "napi-rs"
+  ],
+  "engines": {
+    "node": ">= 18"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "native.js",
+    "native.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "napi": {
+    "binaryName": "jsonrepair-rs",
+    "packageName": "jsonrepair-rs",
+    "targets": [
+      "x86_64-apple-darwin",
+      "aarch64-apple-darwin",
+      "x86_64-unknown-linux-gnu",
+      "aarch64-unknown-linux-gnu",
+      "x86_64-pc-windows-msvc"
+    ]
+  },
+  "scripts": {
+    "build": "napi build --platform --release --js native.js --dts native.d.ts",
+    "build:debug": "napi build --platform --js native.js --dts native.d.ts",
+    "test": "node --test tests/parity.test.mjs tests/audit_regressions.test.mjs",
+    "bench": "node demos/bench_jsonrepair.mjs"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^3.0.0",
+    "jsonrepair": "^3.15.0"
+  }
+}
