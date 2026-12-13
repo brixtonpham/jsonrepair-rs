@@ -84,7 +84,7 @@ jobs:
           fi
           for dir in npm/*; do
             if [ -f "$dir/package.json" ]; then
-              npm publish "$dir" --provenance --access public
+              (cd "$dir" && npm publish --provenance --access public)
             fi
           done
           npm publish --provenance --access public
